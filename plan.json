@@ -170,11 +170,10 @@
         },
         {
           "cmid": "94800925",
-          "skala": "sterne4",
-          "typ": "assign",
+          "typ": "quiz",
           "titel": "Quiz UML Grundlagen",
-          "lektion": "UML- &Uuml;bersicht",
-          "stunden": 5.0
+          "lektion": "UML- Übersicht",
+          "stunden": 1.0
         },
         {
           "cmid": "91838731",

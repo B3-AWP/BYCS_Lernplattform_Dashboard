@@ -177,6 +177,7 @@ export function findeKlassenImText(text, bekannteKlassen) {
 }
 
 function maskiere(text) {
+    text.replace
     return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
