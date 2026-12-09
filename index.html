@@ -3,8 +3,30 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Dein Lernfortschritt</title>
+    <title>Dashboard - Pflichtaufgaben</title>
+    <!-- SeGeL-Bildmarke; PNG für Browser ohne SVG-Favicon -->
+    <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="img/favicon.png" type="image/png" sizes="64x64">
+    <!-- Grundfarben, Testleiste, Klassenauswahl und Fehleranzeige aus
+         style.css; kacheln.css ergänzt die Kachelansicht. -->
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="kacheln.css">
+    <!-- Alle Module sofort anfordern, statt sie erst beim Ausführen von
+         app.js zu entdecken: spart eine Abrufrunde. -->
+    <link rel="modulepreload" href="js/app.js">
+    <link rel="modulepreload" href="js/plan.js">
+    <link rel="modulepreload" href="js/moodle.js">
+    <link rel="modulepreload" href="js/schiene.js">
+    <link rel="modulepreload" href="js/status.js">
+    <link rel="modulepreload" href="js/bilanz.js">
+    <link rel="modulepreload" href="js/view.js">
+    <link rel="modulepreload" href="js/testmodus.js">
+    <!-- Planung schon laden, während die Module noch unterwegs sind.
+         plan.js übernimmt diese Anfrage; fehlt sie, lädt es selbst. -->
+    <script>
+        window.planVorab = fetch('plan.json', { cache: 'no-store' });
+        window.planVorab.catch(() => {});
+    </script>
 </head>
 <body>
 
@@ -13,8 +35,7 @@
 
     <header class="seitenkopf">
         <div class="seitenkopf-text">
-            <h1>Dein Lernfortschritt</h1>
-            <!-- Zeitraum wird beim Zeichnen eingesetzt -->
+            <h1>Deine Pflichtaufgaben</h1>
             <p id="zeitraum"></p>
         </div>
         <button type="button" id="aktualisieren" class="knopf">Aktualisieren</button>

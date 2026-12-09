@@ -31,7 +31,7 @@ export async function ladePlan(url = 'plan.json') {
     let rohdaten;
 
     try {
-        const antwort = await fetch(url, { cache: 'no-store' });
+        const antwort = await (nimmPlanVorab(url) ?? fetch(url, { cache: 'no-store' }));
         if (!antwort.ok) {
             throw new Error(`HTTP ${antwort.status} ${antwort.statusText}`);
         }
@@ -44,6 +44,20 @@ export async function ladePlan(url = 'plan.json') {
     }
 
     return pruefePlan(rohdaten);
+}
+
+/**
+ * Übernimmt die Anfrage, die index.html schon vor dem Laden der
+ * Module gestartet hat — genau einmal, danach wird wieder selbst
+ * geladen.
+ *
+ * @param {string} url
+ * @returns {Promise<Response>|null}
+ */
+function nimmPlanVorab(url) {
+    const vorab = url === 'plan.json' ? globalThis.planVorab : null;
+    globalThis.planVorab = null;
+    return vorab ?? null;
 }
 
 /**
@@ -470,6 +484,23 @@ function pruefeKurse(kurse, skalen, fehler) {
             fehler.push(`${ko}.anzeigen muss true oder false sein, wenn angegeben.`);
         }
 
+        // Optional: Abschnittsnummer je Thema, damit der Spaltenkopf
+        // direkt in den Moodle-Abschnitt springen kann.
+        const themenAbschnitte = {};
+        if (kurs?.themenAbschnitte !== undefined) {
+            if (typeof kurs.themenAbschnitte !== 'object' || Array.isArray(kurs.themenAbschnitte)) {
+                fehler.push(`${ko}.themenAbschnitte muss ein Objekt sein, z. B. { "OOP": 3 }.`);
+            } else {
+                Object.entries(kurs.themenAbschnitte).forEach(([thema, nummer]) => {
+                    if (!Number.isInteger(nummer) || nummer < 0) {
+                        fehler.push(`${ko}.themenAbschnitte.${thema} muss eine ganze Zahl ab 0 sein.`);
+                    } else {
+                        themenAbschnitte[thema] = nummer;
+                    }
+                });
+            }
+        }
+
         const aufgaben = Array.isArray(kurs?.aufgaben) ? kurs.aufgaben : [];
         if (!Array.isArray(kurs?.aufgaben)) {
             fehler.push(`${ko}.aufgaben fehlt oder ist keine Liste.`);
@@ -530,6 +561,7 @@ function pruefeKurse(kurse, skalen, fehler) {
             gesperrt: kurs?.gesperrt === true,
             anzeigen: kurs?.anzeigen !== false,
             freischaltung: kurs?.freischaltung ?? null,
+            themenAbschnitte,
             aufgaben: geprüfteAufgaben,
             stundenGeplant: geprüfteAufgaben.reduce(
                 (summe, aufgabe) => summe + (aufgabe.stunden || 0), 0

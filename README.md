@@ -11,15 +11,17 @@ Kein Lehrkraft- oder Klassenblick, keine Fremddaten.
 
 ```
 index.html      Gerüst
-style.css       Darstellung
+style.css       Grundfarben, Hilfsanzeigen
+kacheln.css     Kachelansicht
+img/            Browsersymbol (SeGeL-Bildmarke)
 plan.json       Planung — Schienen, Kurse, Pflichtaufgaben, Stunden
 js/plan.js      Laden und Validieren der Planung
 js/moodle.js    Statusabruf aus den Kursübersichten
 js/schiene.js   Klassenerkennung über die Kursgruppen und Schienenwahl
 js/status.js    Zustandsregeln für assign und quiz
 js/bilanz.js    Soll, Ist, Delta, Bewertungsschnitt
-js/view.js      Darstellung des berechneten Modells
-js/app.js       Ablaufsteuerung
+js/view.js      Hilfsanzeigen: Laden, Fehler, Klassenauswahl, Testleiste
+js/app.js       Ablaufsteuerung und Kachelansicht
 ```
 
 Vanilla JavaScript als ES-Module, kein Build-Schritt, keine externen
@@ -253,6 +255,17 @@ Das Datum unter `freischaltung` erscheint in der Aufgabentabelle und teilt
 zugleich die Unterrichtsstunden auf die Halbjahre auf. Fehlt es, steht in der
 Tabelle nur, dass der Kurs noch gesperrt ist, und die Kennzahl „Unterricht"
 entfällt.
+
+Für die Kachelansicht kann ein Kurs optional
+`"themenAbschnitte": { "OOP": 3 }` tragen — die Abschnittsnummer je Thema.
+Der Spaltenkopf bekommt dann einen Sprung in den Moodle-Abschnitt
+(`course/view.php?id=…#section-3`).
+
+Bewertete Aufgaben ab Note 5 erscheinen dort in Rost statt Grün, behalten
+aber die Beschriftung „Bewertet“. Eine Aufforderung wie „Überarbeiten“
+gibt es bewusst nicht: Tests lassen sich nur einmal ausführen, und ob eine
+Aufgabe erneut eingereicht werden kann, ist aus der Übersicht nicht
+erkennbar.
 
 Wie ein Kurs im Dashboard heißt, bestimmt `titel` — unabhängig davon, wie er
 in Moodle benannt ist. Die `id` daneben ist nur ein interner Schlüssel und
