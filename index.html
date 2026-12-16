@@ -34,6 +34,13 @@
     <div id="testleiste"></div>
 
     <header class="seitenkopf">
+        <!-- SeGeL-Logo: farbig auf hellem, negativ auf dunklem Grund.
+             Feste Maße, damit beim Laden nichts verspringt. -->
+        <picture class="seitenkopf-logo">
+            <source srcset="img/segel-logo-negativ.svg" media="(prefers-color-scheme: dark)">
+            <img src="img/segel-logo.svg" width="169" height="46"
+                 alt="SeGeL – Selbstgesteuertes Lernen, B3 Fürth">
+        </picture>
         <div class="seitenkopf-text">
             <h1>Deine Pflichtaufgaben</h1>
             <p id="zeitraum"></p>

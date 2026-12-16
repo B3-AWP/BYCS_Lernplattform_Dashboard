@@ -48,6 +48,18 @@ const zeitraum = document.getElementById('zeitraum');
 
 const SCHWACH_AB_NOTE = 5;
 
+// Gesamtfortschritt: statt eines Notenschnitts eine von vier Stufen.
+// Worte statt Ziffern — eine Stufe beschreibt, wie gut etwas ist,
+// ein Schnitt lädt zum Vergleichen ein. Bewusst ohne Sterne, die wie
+// ein Ranking wirken. Die Stufe folgt aus der Note, die der
+// Notenschlüssel dem Durchschnitt zuordnet.
+const STUFEN = [
+    { id: 'exzellent',     text: 'Exzellent',         abNote: 1 },
+    { id: 'solide',        text: 'Solide',            abNote: 2 },
+    { id: 'ausbaufaehig',  text: 'Ausbaufähig',       abNote: 4 },
+    { id: 'unzureichend',  text: 'Nicht ausreichend', abNote: 5 }
+];
+
 // nurWennVorhanden: Filter, die meist leer sind, erscheinen nur bei
 // Bedarf; die übrigen bleiben stehen und werden bei 0 nur blass.
 const FILTER = [
@@ -72,6 +84,15 @@ function istSchwach(aufgabe, notenschluessel) {
     if (aufgabe.gruppe !== 'bewertet') return false;
     const stufe = ermittleNote(notenschluessel, aufgabe.bewertung);
     return Boolean(stufe) && Number(stufe.note) >= SCHWACH_AB_NOTE;
+}
+
+/**
+ * Stufe zu einem Prozentwert, oder null ohne Notenschlüssel.
+ */
+function stufeFuer(prozent, notenschluessel) {
+    const note = Number(ermittleNote(notenschluessel, prozent)?.note);
+    if (!Number.isFinite(note)) return null;
+    return STUFEN.findLast(stufe => note >= stufe.abNote) ?? null;
 }
 
 function istAbgegeben(aufgabe) {
@@ -331,9 +352,13 @@ function setzeFilter(aenderung) {
 }
 
 /**
- * Eine Zeile Stand. Balken und Soll-Strich messen beide in Stunden —
- * dieselbe Rechnung wie die ausführliche Auswertung —, damit der
- * Abstand zwischen ihnen wirklich den Rückstand zeigt.
+ * Eine Zeile Stand. Balken und Soll-Strich messen beide in Stunden,
+ * damit ihr Abstand die Lage zum Plan zeigt.
+ *
+ * Bewusst ohne Zahl für Rückstand oder Vorsprung: Eine wachsende
+ * Defizitzahl entmutigt gerade die, die aufholen sollen, und sagt
+ * nicht, was als Nächstes zu tun ist. Der Strich zeigt die Lage
+ * ohne Wertung.
  */
 function standLeiste({ bilanz, aufgaben }) {
     const leiste = el('section', 'stand');
@@ -350,7 +375,7 @@ function standLeiste({ bilanz, aufgaben }) {
 
     const stundenText =
         `${formatStunden(bilanz.stundenAbgegeben)} von ${formatStunden(bilanz.stundenGesamt)} Stunden abgegeben, ` +
-        `laut Plan sollten es heute ${formatStunden(bilanz.stundenSoll)} sein`;
+        `der Strich zeigt, wo der Plan heute steht`;
 
     const balken = el('div', 'stand-balken');
     balken.setAttribute('role', 'progressbar');
@@ -367,29 +392,22 @@ function standLeiste({ bilanz, aufgaben }) {
     balken.append(fuellung, soll);
 
     const marken = el('div', 'stand-marken');
-    marken.append(deltaMarke(bilanz));
-
-    if (bilanz.qualitaet.anzahl > 0) {
-        marken.append(notenMarke(bilanz.qualitaet.durchschnitt, bilanz.notenschluessel, 'Ø '));
-    }
+    // Statt eines Notenschnitts die Stufe des Durchschnitts
+    const stufe = bilanz.qualitaet.anzahl > 0
+        ? stufeFuer(bilanz.qualitaet.durchschnitt, bilanz.notenschluessel)
+        : null;
+    if (stufe) marken.append(stufenMarke(stufe, bilanz.qualitaet.anzahl));
     marken.append(el('span', 'stand-woche', wochenText(bilanz)));
 
     leiste.append(zahl, balken, marken);
     return leiste;
 }
 
-/**
- * Vorsprung oder Rückstand in Stunden.
- */
-function deltaMarke(bilanz) {
-    const betrag = Math.abs(bilanz.deltaStunden);
-    if (bilanz.woche === 0 || betrag < 0.05) {
-        return el('span', 'marke marke-neutral', bilanz.woche === 0 ? 'Noch kein Unterricht' : 'Genau im Plan');
-    }
-    const vorn = bilanz.deltaStunden > 0;
-    const marke = el('span', `marke ${vorn ? 'marke-vor' : 'marke-zurueck-zart'}`,
-        `${formatStunden(betrag)} h ${vorn ? 'Vorsprung' : 'Rückstand'}`);
-    hilfe(marke, 'Verglichen mit den Stunden, die laut Stundenplan bis heute vergangen sind');
+function stufenMarke(stufe, anzahl) {
+    const marke = el('span', `marke marke-stufe-${stufe.id}`, `Bewertungen: ${stufe.text}`);
+    hilfe(marke, anzahl === 1
+        ? 'Bewertung deiner einen bewerteten Aufgabe — unabhängig davon, wie viel du schon abgegeben hast'
+        : `Durchschnitt der Bewertungen deiner ${anzahl} bewerteten Aufgaben — unabhängig davon, wie viel du schon abgegeben hast`);
     return marke;
 }
 

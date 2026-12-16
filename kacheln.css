@@ -35,6 +35,27 @@ main {
     font-size: 1.4rem;
 }
 
+/* Logo links, Überschrift direkt daneben, Knopf bleibt rechts.
+   Unter 160 px Breite verlangt das Logo-Set die Bildmarke —
+   deshalb feste Größe statt Schrumpfen. */
+.seitenkopf-logo {
+    display: block;
+    flex: none;
+    line-height: 0;
+}
+
+.seitenkopf-logo img {
+    display: block;
+    width: 169px;
+    height: 46px;
+}
+
+.seitenkopf-logo + .seitenkopf-text {
+    margin-right: auto;
+    padding-left: var(--a3);
+    border-left: 1px solid var(--linie);
+}
+
 .seitenkopf p {
     margin-top: 0;
     font-size: .85rem;
@@ -126,6 +147,14 @@ main {
     white-space: nowrap;
 }
 
+/* Bewertungsstufe im Gesamtfortschritt: Grün für Exzellent (volle
+   Fläche) und Solide, Bernstein für Ausbaufähig, Rost für Nicht
+   ausreichend. */
+.marke-stufe-exzellent    { background: var(--moos);           color: var(--flaeche); }
+.marke-stufe-solide       { background: var(--moos-zart);      color: var(--moos); }
+.marke-stufe-ausbaufaehig { background: var(--bernstein-zart); color: var(--bernstein); }
+.marke-stufe-unzureichend { background: var(--rost-zart);      color: var(--rost); }
+
 .marke {
     padding: .1rem .5rem;
     border-radius: 99px;
@@ -134,9 +163,6 @@ main {
     white-space: nowrap;
 }
 
-.marke-vor          { background: var(--moos-zart);  color: var(--moos); }
-.marke-zurueck-zart { background: var(--rost-zart);  color: var(--rost); }
-.marke-neutral     { background: var(--flaeche-2);  color: var(--tinte-2); }
 
 /* Notenfarbe nur als Rahmen und zarte Fläche, Schrift in Tinte:
    Gelb oder Hellgrün als Schriftfarbe wären auf Weiß nicht lesbar. */

@@ -1,8 +1,10 @@
 # Dein Lernfortschritt
 
 Dashboard für Lernende auf der BYCS-Lernplattform. Es zeigt den eigenen Stand
-im laufenden Halbjahr: geplante Stunden gegen verstrichene Schulwochen,
-ausgewiesen als Rückstand oder Vorsprung in Stunden.
+im laufenden Halbjahr: abgegebene Pflichtaufgaben als Balken, dazu ein
+Strich, wo der Plan heute steht. Rückstand oder Vorsprung und Notenschnitt
+werden bewusst nicht als Zahl angezeigt — eine wachsende Defizitzahl
+entmutigt eher, als dass sie zum Aufholen anleitet.
 
 Kein Lehrkraft- oder Klassenblick, keine Fremddaten.
 <img width="1932" height="1124" alt="image" src="https://github.com/user-attachments/assets/6ac3d719-07fa-483e-83a4-13003591f7cc" />
@@ -13,7 +15,7 @@ Kein Lehrkraft- oder Klassenblick, keine Fremddaten.
 index.html      Gerüst
 style.css       Grundfarben, Hilfsanzeigen
 kacheln.css     Kachelansicht
-img/            Browsersymbol (SeGeL-Bildmarke)
+img/            SeGeL-Logo und Browsersymbol
 plan.json       Planung — Schienen, Kurse, Pflichtaufgaben, Stunden
 js/plan.js      Laden und Validieren der Planung
 js/moodle.js    Statusabruf aus den Kursübersichten
@@ -106,6 +108,21 @@ Ist      = Σ geplante Stunden abgegebener Pflichtaufgaben / Σ Stunden gesamt
 Delta    = (Ist − Soll) × Σ Stunden gesamt        → in Stunden
 Ø Note   = Ø Bewertung, ungewichtet über bewertete Abgaben
 ```
+
+Delta und Ø Note werden berechnet, aber nicht als Zahl angezeigt: Der
+Balken zeigt Ist, der Strich darin Soll. Statt der Ø Note steht im
+Gesamtfortschritt eine Stufe, abgeleitet aus der Note, die der
+Notenschlüssel dem Durchschnitt zuordnet:
+
+| Note | Stufe | Farbe |
+|---|---|---|
+| 1 | Exzellent | Grün, volle Fläche |
+| 2–3 | Solide | Grün |
+| 4 | Ausbaufähig | Bernstein |
+| 5–6 | Nicht ausreichend | Rost |
+
+Ohne Notenschlüssel oder ohne bewertete Abgabe entfällt die Stufe.
+Die Kacheln zeigen weiterhin die Note je Aufgabe.
 
 Das Soll bezieht sich auf den Kalender der eigenen Schiene, das Ist auf die
 Pflichtaufgaben. Die laufende Blockwoche zählt tagesgenau anteilig nach dem
